@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>My Save - Satisfactory Tracking</title>
+	<style>
+		:root {
+			--bg: #f5f7fb;
+			--panel: #ffffff;
+			--line: #d8deea;
+			--text: #1f2937;
+			--muted: #6b7280;
+			--primary: #0f4aa1;
+			--good: #0b7a3a;
+			--warn: #b45309;
+			--bad: #b91c1c;
+		}
+
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			font-family: Montserrat, Arial, sans-serif;
+			color: var(--text);
+			background: var(--bg);
+		}
+
+		.page {
+			max-width: 1280px;
+			margin: 0 auto;
+			padding: 1rem;
+			display: grid;
+			gap: 1rem;
+		}
+
+		.section {
+			background: var(--panel);
+			border: 1px solid var(--line);
+			border-radius: 10px;
+			padding: 1rem;
+		}
+
+		h1 { margin: 0; font-size: 1.35rem; }
+		h2 { margin: 0 0 .8rem; font-size: 1.05rem; }
+		h3 { margin: 0 0 .6rem; font-size: .95rem; }
+		p { margin: .35rem 0; color: var(--muted); }
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(170px, 1fr));
+			gap: .6rem;
+			margin-bottom: .8rem;
+		}
+
+		label {
+			display: block;
+			font-size: .8rem;
+			color: var(--muted);
+			margin-bottom: .2rem;
+		}
+
+		input[type="checkbox"] {
+			width: auto;
+			margin-right: .35rem;
+		}
+
+		input, select, textarea, button {
+			width: 100%;
+			border: 1px solid var(--line);
+			border-radius: 6px;
+			padding: .48rem .55rem;
+			font: inherit;
+		}
+
+		textarea { min-height: 38px; resize: vertical; }
+
+		button {
+			width: auto;
+			cursor: pointer;
+			background: var(--primary);
+			border-color: var(--primary);
+			color: #fff;
+			padding: .45rem .65rem;
+		}
+
+		button.muted {
+			background: #fff;
+			color: var(--primary);
+		}
+
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: .5rem;
+			margin-bottom: .7rem;
+		}
+
+		.browse-controls {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(180px, 1fr));
+			gap: .6rem;
+			margin-bottom: .7rem;
+		}
+
+		.tier-chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: .4rem;
+			margin-bottom: .7rem;
+		}
+
+		.tier-chip {
+			background: #fff;
+			color: var(--primary);
+			border: 1px solid var(--line);
+			padding: .35rem .55rem;
+			font-size: .82rem;
+		}
+
+		.tier-chip.active {
+			background: var(--primary);
+			color: #fff;
+			border-color: var(--primary);
+		}
+
+		.browse-controls .checkbox-label {
+			display: flex;
+			align-items: center;
+			height: 100%;
+			padding-top: 1.35rem;
+			font-size: .85rem;
+			color: var(--text);
+		}
+
+		#targetItem {
+			min-height: 170px;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: .9rem;
+		}
+
+		th, td {
+			border: 1px solid var(--line);
+			padding: .45rem;
+			vertical-align: top;
+			text-align: left;
+		}
+
+		th { background: #f8fbff; }
+		.ok { color: var(--good); font-weight: 600; }
+		.bad { color: var(--bad); font-weight: 600; }
+		.warn { color: var(--warn); font-weight: 600; }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+		.split {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: .8rem;
+		}
+
+		@media (max-width: 980px) {
+			.grid { grid-template-columns: 1fr 1fr; }
+			.split { grid-template-columns: 1fr; }
+			.browse-controls { grid-template-columns: 1fr; }
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<section class="section">
+			<h1>My Save</h1>
+			<p>Use separate sections to track different save data types independently.</p>
+		</section>
+
+		<section class="section" id="oreNodePlannerSection">
+			<h2>Ore Node Planning</h2>
+			<p>Track each ore location, what you built there, and the machines needed for your target items by phase.</p>
+
+			<div class="grid">
+				<div>
+					<label for="spotName">Ore Spot Name</label>
+					<input id="spotName" placeholder="ex: Northern Iron Ridge" />
+				</div>
+				<div>
+					<label for="phase">Phase</label>
+					<select id="phase">
+						<option>Phase 1</option>
+						<option>Phase 2</option>
+						<option>Phase 3</option>
+						<option>Phase 4</option>
+						<option>Phase 5</option>
+					</select>
+				</div>
+				<div>
+					<label for="oreType">Ore Type</label>
+					<select id="oreType">
+						<option>Iron Ore</option>
+						<option>Copper Ore</option>
+						<option>Coal</option>
+						<option>Caterium Ore</option>
+						<option>Raw Quartz</option>
+						<option>SAM</option>
+						<option>Bauxite</option>
+						<option>Sulfur</option>
+						<option>Limestone</option>
+					</select>
+				</div>
+				<div>
+					<label for="purity">Purity</label>
+					<select id="purity">
+						<option>Impure</option>
+						<option selected>Normal</option>
+						<option>Pure</option>
+					</select>
+				</div>
+
+				<div>
+					<label for="minerMk">Miner Mk</label>
+					<select id="minerMk">
+						<option value="1">Mk1</option>
+						<option value="2" selected>Mk2</option>
+						<option value="3">Mk3</option>
+					</select>
+				</div>
+				<div>
+					<label for="clock">Clock %</label>
+					<input id="clock" type="number" min="1" max="250" value="100" />
+				</div>
+				<div>
+					<label for="targetItem">Target Item</label>
+					<select id="targetItem" size="8"></select>
+				</div>
+				<div>
+					<label for="targetRate">Target Rate (/min)</label>
+					<input id="targetRate" type="number" min="0.1" step="0.1" value="60" />
+				</div>
+			</div>
+
+			<div class="tier-chips" id="tierChips" aria-label="Quick tier filters">
+				<button type="button" class="tier-chip" data-tier="all">All</button>
+				<button type="button" class="tier-chip" data-tier="Tier 0">T0</button>
+				<button type="button" class="tier-chip" data-tier="Tier 1">T1</button>
+				<button type="button" class="tier-chip" data-tier="Tier 2">T2</button>
+				<button type="button" class="tier-chip" data-tier="Tier 3">T3</button>
+				<button type="button" class="tier-chip" data-tier="Tier 4">T4</button>
+				<button type="button" class="tier-chip" data-tier="Tier 5">T5</button>
+			</div>
+
+			<div class="browse-controls">
+				<div>
+					<label for="targetTier">Target Tier</label>
+					<select id="targetTier">
+						<option value="all">All Tiers</option>
+						<option value="Tier 0">Tier 0 - Basic</option>
+						<option value="Tier 1">Tier 1 - Early Parts</option>
+						<option value="Tier 2">Tier 2 - Steel Era</option>
+						<option value="Tier 3">Tier 3 - Oil & Mid Electronics</option>
+						<option value="Tier 4">Tier 4 - Advanced Industrial</option>
+						<option value="Tier 5">Tier 5 - Endgame / Quantum</option>
+					</select>
+				</div>
+				<div>
+					<label for="targetSearch">Search Target Item</label>
+					<input id="targetSearch" type="text" placeholder="Type to filter items..." />
+				</div>
+				<label class="checkbox-label" for="includeAltTargets">
+					<input id="includeAltTargets" type="checkbox" checked /> Show Alternate Recipes
+				</label>
+			</div>
+
+			<div class="split" style="margin-bottom: .7rem;">
+				<div>
+					<label for="builtNow">What is built at this node now?</label>
+					<textarea id="builtNow" placeholder="ex: 4 smelters, 3 constructors, 1 assembler"></textarea>
+				</div>
+				<div>
+					<label for="needsNext">What still needs to be built for this phase?</label>
+					<textarea id="needsNext" placeholder="ex: +2 constructors, add rotor line"></textarea>
+				</div>
+			</div>
+
+			<div class="row">
+				<button id="calcBtn" type="button">Calculate</button>
+				<button id="saveBtn" type="button">Save Ore Node Plan</button>
+				<button id="clearBtn" type="button" class="muted">Clear Inputs</button>
+			</div>
+
+			<div class="split">
+				<section>
+					<h3>Current Calculation</h3>
+					<div id="resultPanel" class="mono"></div>
+				</section>
+				<section>
+					<h3>Phase Progress</h3>
+					<div id="phaseSummary"></div>
+				</section>
+			</div>
+
+			<h3 style="margin-top: .9rem;">Saved Ore Spots</h3>
+			<table>
+				<thead>
+					<tr>
+						<th>Spot</th>
+						<th>Phase</th>
+						<th>Ore</th>
+						<th>Target</th>
+						<th>Req. Machines</th>
+						<th>Built / Needs</th>
+						<th>Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody id="savedRows"></tbody>
+			</table>
+		</section>
+
+		<section class="section" id="otherSaveSection">
+			<h2>Other Save Sections</h2>
+			<p>This page is ready for additional save categories, each with its own storage key and table.</p>
+		</section>
+
+		<section class="section" id="selectedRecipeSection">
+			<h2>Selected Target Recipe</h2>
+			<p>Shows what components and machines are needed for the currently selected target item and rate.</p>
+			<div id="selectedRecipePanel"></div>
+		</section>
+	</main>
+
+	<script>
+		const ORE_STORAGE_KEY = 'mysave-ore-node-tracker-v1';
+
+		const minerRates = {
+			Impure: { 1: 30, 2: 60, 3: 120 },
+			Normal: { 1: 60, 2: 120, 3: 240 },
+			Pure: { 1: 120, 2: 240, 3: 480 }
+		};
+
+		const recipes = {
+			'Iron Ingot': { machine: 'Smelter', outputPerMin: 30, inputsPerMin: { 'Iron Ore': 30 } },
+			'Iron Ingot [Alt: Iron Alloy Ingot]': { machine: 'Foundry', outputPerMin: 75, inputsPerMin: { 'Iron Ore': 40, 'Copper Ore': 10 } },
+			'Iron Ingot [Alt: Pure Iron Ingot]': { machine: 'Refinery', outputPerMin: 65, inputsPerMin: { 'Iron Ore': 35, 'Water': 20 } },
+			'Iron Ingot [Alt: Leached Iron Ingot]': { machine: 'Refinery', outputPerMin: 100, inputsPerMin: { 'Iron Ore': 50, 'Sulfuric Acid': 10 } },
+			'Copper Ingot': { machine: 'Smelter', outputPerMin: 30, inputsPerMin: { 'Copper Ore': 30 } },
+			'Copper Ingot [Alt: Copper Alloy Ingot]': { machine: 'Foundry', outputPerMin: 100, inputsPerMin: { 'Copper Ore': 50, 'Iron Ore': 50 } },
+			'Copper Ingot [Alt: Pure Copper Ingot]': { machine: 'Refinery', outputPerMin: 37.5, inputsPerMin: { 'Copper Ore': 15, 'Water': 10 } },
+			'Copper Ingot [Alt: Leached Copper Ingot]': { machine: 'Refinery', outputPerMin: 100, inputsPerMin: { 'Copper Ore': 45, 'Sulfuric Acid': 25 } },
+			'Caterium Ingot': { machine: 'Smelter', outputPerMin: 15, inputsPerMin: { 'Caterium Ore': 45 } },
+			'Caterium Ingot [Alt: Pure Caterium Ingot]': { machine: 'Refinery', outputPerMin: 12, inputsPerMin: { 'Caterium Ore': 24, 'Water': 24 } },
+			'Caterium Ingot [Alt: Leached Caterium Ingot]': { machine: 'Refinery', outputPerMin: 36, inputsPerMin: { 'Caterium Ore': 54, 'Sulfuric Acid': 18 } },
+			'Aluminum Ingot': { machine: 'Smelter', outputPerMin: 30, inputsPerMin: { 'Bauxite': 30 } },
+			'Ficsite Ingot': { machine: 'Smelter', outputPerMin: 10, inputsPerMin: { 'SAM': 60 } },
+			'Steel Ingot': { machine: 'Foundry', outputPerMin: 45, inputsPerMin: { 'Iron Ore': 45, 'Coal': 45 } },
+			'Steel Ingot [Alt: Coke Steel Ingot]': { machine: 'Foundry', outputPerMin: 100, inputsPerMin: { 'Iron Ore': 75, 'Petroleum Coke': 75 } },
+			'Steel Ingot [Alt: Compacted Steel Ingot]': { machine: 'Foundry', outputPerMin: 100, inputsPerMin: { 'Iron Ore': 37.5, 'Compacted Coal': 25 } },
+			'Steel Ingot [Alt: Solid Steel Ingot]': { machine: 'Foundry', outputPerMin: 60, inputsPerMin: { 'Iron Ingot': 40, 'Coal': 40 } },
+			'Iron Plate': { machine: 'Constructor', outputPerMin: 20, inputsPerMin: { 'Iron Ingot': 30 } },
+			'Iron Rod': { machine: 'Constructor', outputPerMin: 15, inputsPerMin: { 'Iron Ingot': 15 } },
+			'Steel Pipe': { machine: 'Constructor', outputPerMin: 20, inputsPerMin: { 'Steel Ingot': 30 } },
+			'Iron Pipe [Alt: Iron Pipe]': { machine: 'Constructor', outputPerMin: 25, inputsPerMin: { 'Iron Ingot': 100, 'Concrete': 20 } },
+			'Steel Beam': { machine: 'Constructor', outputPerMin: 15, inputsPerMin: { 'Steel Ingot': 60 } },
+			'Copper Sheet': { machine: 'Constructor', outputPerMin: 10, inputsPerMin: { 'Copper Ingot': 20 } },
+			'Quickwire': { machine: 'Constructor', outputPerMin: 60, inputsPerMin: { 'Caterium Ingot': 12 } },
+			'Quartz Crystal': { machine: 'Constructor', outputPerMin: 22.5, inputsPerMin: { 'Raw Quartz': 37.5 } },
+			'Silica': { machine: 'Constructor', outputPerMin: 37.5, inputsPerMin: { 'Raw Quartz': 22.5, 'Limestone': 15 } },
+			'Screw': { machine: 'Constructor', outputPerMin: 40, inputsPerMin: { 'Iron Rod': 10 } },
+			'Wire': { machine: 'Constructor', outputPerMin: 30, inputsPerMin: { 'Copper Ingot': 15 } },
+			'Wire [Alt: Iron Wire]': { machine: 'Constructor', outputPerMin: 22.5, inputsPerMin: { 'Iron Ingot': 12 } },
+			'Cable': { machine: 'Constructor', outputPerMin: 30, inputsPerMin: { 'Wire': 60 } },
+			'Concrete': { machine: 'Constructor', outputPerMin: 15, inputsPerMin: { 'Limestone': 45 } },
+			'Compacted Coal': { machine: 'Assembler', outputPerMin: 25, inputsPerMin: { 'Coal': 25, 'Sulfur': 25 } },
+			'Black Powder': { machine: 'Assembler', outputPerMin: 30, inputsPerMin: { 'Coal': 15, 'Sulfur': 15 } },
+			'Black Powder [Alt: Fine Black Powder]': { machine: 'Assembler', outputPerMin: 45, inputsPerMin: { 'Compacted Coal': 30, 'Sulfur': 15 } },
+			'Heavy Oil Residue': { machine: 'Refinery', outputPerMin: 40, inputsPerMin: { 'Crude Oil': 30 } },
+			'Smokeless Powder': { machine: 'Refinery', outputPerMin: 20, inputsPerMin: { 'Black Powder': 20, 'Heavy Oil Residue': 10 } },
+			'Smokeless Powder [Alt: Fine Smokeless Powder]': { machine: 'Refinery', outputPerMin: 30, inputsPerMin: { 'Black Powder [Alt: Fine Black Powder]': 30, 'Heavy Oil Residue': 10 } },
+			'Fuel': { machine: 'Refinery', outputPerMin: 40, inputsPerMin: { 'Crude Oil': 60 } },
+			'Fuel [Alt: Diluted Fuel]': { machine: 'Blender', outputPerMin: 100, inputsPerMin: { 'Heavy Oil Residue': 50, 'Water': 100 } },
+			'Turbofuel': { machine: 'Refinery', outputPerMin: 22.5, inputsPerMin: { 'Fuel': 22.5, 'Compacted Coal': 15 } },
+			'Turbofuel [Alt: Turbo Blend Fuel]': { machine: 'Blender', outputPerMin: 45, inputsPerMin: { 'Fuel': 30, 'Heavy Oil Residue': 30, 'Sulfur': 22.5, 'Petroleum Coke': 22.5 } },
+			'Rocket Fuel': { machine: 'Blender', outputPerMin: 60, inputsPerMin: { 'Turbofuel': 60, 'Nitric Acid': 10 } },
+			'Rocket Fuel [Alt: Nitro Rocket Fuel]': { machine: 'Blender', outputPerMin: 100, inputsPerMin: { 'Fuel': 100, 'Nitrogen Gas': 75, 'Coal': 50, 'Sulfur': 50 } },
+			'Ionized Fuel': { machine: 'Blender', outputPerMin: 120, inputsPerMin: { 'Rocket Fuel': 40, 'Power Shard': 2.5 } },
+			'Plastic': { machine: 'Refinery', outputPerMin: 20, inputsPerMin: { 'Crude Oil': 30 } },
+			'Plastic [Alt: Residual Plastic]': { machine: 'Refinery', outputPerMin: 30, inputsPerMin: { 'Crude Oil': 40, 'Water': 20 } },
+			'Plastic [Alt: Recycled Plastic]': { machine: 'Refinery', outputPerMin: 30, inputsPerMin: { 'Crude Oil': 20, 'Sulfur': 20 } },
+			'Rubber': { machine: 'Refinery', outputPerMin: 20, inputsPerMin: { 'Crude Oil': 30 } },
+			'Rubber [Alt: Residual Rubber]': { machine: 'Refinery', outputPerMin: 30, inputsPerMin: { 'Crude Oil': 40, 'Water': 20 } },
+			'Rubber [Alt: Recycled Rubber]': { machine: 'Refinery', outputPerMin: 30, inputsPerMin: { 'Crude Oil': 20, 'Coal': 20 } },
+			'Reinforced Iron Plate': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Iron Plate': 30, 'Screw': 60 } },
+			'Reinforced Iron Plate [Alt: Bolted Iron Plate]': { machine: 'Assembler', outputPerMin: 15, inputsPerMin: { 'Iron Plate': 90, 'Screw': 250 } },
+			'Reinforced Iron Plate [Alt: Stitched Iron Plate]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Iron Plate': 18, 'Wire': 37.5 } },
+			'Rotor': { machine: 'Assembler', outputPerMin: 4, inputsPerMin: { 'Iron Rod': 20, 'Screw': 100 } },
+			'Rotor [Alt: Steel Rotor]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Steel Pipe': 10, 'Wire': 30 } },
+			'Rotor [Alt: Iron Pipe Rotor]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Iron Pipe': 10, 'Wire': 30 } },
+			'Stator': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Steel Pipe': 15, 'Wire': 40 } },
+			'Stator [Alt: Quickwire Stator]': { machine: 'Assembler', outputPerMin: 8, inputsPerMin: { 'Steel Pipe': 16, 'Quickwire': 60 } },
+			'Stator [Alt: Iron Pipe Stator]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Iron Pipe': 15, 'Wire': 40 } },
+			'Stator [Alt: Iron Pipe Quickwire Stator]': { machine: 'Assembler', outputPerMin: 8, inputsPerMin: { 'Iron Pipe': 16, 'Quickwire': 60 } },
+			'AI Limiter': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Copper Sheet': 25, 'Quickwire': 100 } },
+			'AI Limiter [Alt: Plastic AI Limiter]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Quickwire': 120, 'Plastic': 28 } },
+			'Circuit Board': { machine: 'Assembler', outputPerMin: 7.5, inputsPerMin: { 'Copper Sheet': 15, 'Plastic': 30 } },
+			'Circuit Board [Alt: Electrode Circuit Board]': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Rubber': 30, 'Petroleum Coke': 45 } },
+			'Circuit Board [Alt: Silicon Circuit Board]': { machine: 'Assembler', outputPerMin: 12.5, inputsPerMin: { 'Copper Sheet': 27.5, 'Silica': 27.5 } },
+			'Encased Industrial Beam': { machine: 'Assembler', outputPerMin: 4, inputsPerMin: { 'Steel Beam': 24, 'Concrete': 30 } },
+			'Encased Industrial Beam [Alt: Encased Industrial Pipe]': { machine: 'Assembler', outputPerMin: 4, inputsPerMin: { 'Steel Pipe': 28, 'Concrete': 20 } },
+			'Encased Industrial Beam [Alt: Encased Industrial Iron Pipe]': { machine: 'Assembler', outputPerMin: 4, inputsPerMin: { 'Iron Pipe': 28, 'Concrete': 20 } },
+			'Modular Framework': { machine: 'Assembler', outputPerMin: 2, inputsPerMin: { 'Iron Plate': 12, 'Iron Rod': 12 } },
+			'Modular Frame': { machine: 'Assembler', outputPerMin: 2, inputsPerMin: { 'Reinforced Iron Plate': 3, 'Iron Rod': 12 } },
+			'Modular Frame [Alt: Steeled Frame]': { machine: 'Assembler', outputPerMin: 3, inputsPerMin: { 'Reinforced Iron Plate': 2, 'Steel Pipe': 10 } },
+			'Modular Frame [Alt: Iron Pipe Frame]': { machine: 'Assembler', outputPerMin: 3, inputsPerMin: { 'Reinforced Iron Plate': 2, 'Iron Pipe': 10 } },
+			'Motor': { machine: 'Assembler', outputPerMin: 5, inputsPerMin: { 'Rotor': 10, 'Stator': 10 } },
+			'Motor [Alt: Electric Motor]': { machine: 'Assembler', outputPerMin: 7.5, inputsPerMin: { 'Electromagnetic Control Rod': 3.75, 'Rotor': 7.5 } },
+			'Motor [Alt: Rigor Motor]': { machine: 'Assembler', outputPerMin: 7.5, inputsPerMin: { 'Rotor': 6, 'Stator': 6, 'Crystal Oscillator': 1.5 } },
+			'Electromagnetic Control Rod': { machine: 'Assembler', outputPerMin: 4, inputsPerMin: { 'Stator': 6, 'AI Limiter': 4 } },
+			'Crystal Oscillator': { machine: 'Assembler', outputPerMin: 2, inputsPerMin: { 'Quartz Crystal': 18, 'Cable': 14, 'Reinforced Iron Plate': 2.5 } },
+			'Computer': { machine: 'Manufacturer', outputPerMin: 2.5, inputsPerMin: { 'Circuit Board': 10, 'Cable': 20, 'Plastic': 40, 'Screw': 130 } },
+			'Computer [Alt: Caterium Computer]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Circuit Board': 15, 'Quickwire': 52.5, 'Rubber': 22.5 } },
+			'Computer [Alt: Crystal Computer]': { machine: 'Manufacturer', outputPerMin: 2.8125, inputsPerMin: { 'Circuit Board': 8.4375, 'Crystal Oscillator': 1.875 } },
+			'Heavy Modular Frame': { machine: 'Manufacturer', outputPerMin: 2, inputsPerMin: { 'Modular Frame': 10, 'Steel Pipe': 30, 'Encased Industrial Beam': 10, 'Screw': 200 } },
+			'Heavy Modular Frame [Alt: Heavy Encased Frame]': { machine: 'Manufacturer', outputPerMin: 2.8125, inputsPerMin: { 'Modular Frame': 7.5, 'Encased Industrial Beam': 9.375, 'Steel Pipe': 33.75, 'Concrete': 20.625 } },
+			'Heavy Modular Frame [Alt: Heavy Flexible Frame]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Modular Frame': 18.75, 'Steel Pipe': 11.25, 'Rubber': 75 } },
+			'Heavy Modular Frame [Alt: Heavy Iron Pipe Frame]': { machine: 'Manufacturer', outputPerMin: 2, inputsPerMin: { 'Modular Frame': 10, 'Iron Pipe': 30, 'Encased Industrial Beam': 10, 'Screw': 200 } },
+			'Heavy Modular Frame [Alt: Heavy Encased Iron Pipe Frame]': { machine: 'Manufacturer', outputPerMin: 2.8125, inputsPerMin: { 'Modular Frame': 7.5, 'Encased Industrial Beam': 9.375, 'Iron Pipe': 33.75, 'Concrete': 20.625 } },
+			'Heavy Modular Frame [Alt: Heavy Flexible Iron Pipe Frame]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Modular Frame': 18.75, 'Iron Pipe': 11.25, 'Rubber': 75 } },
+			'Alclad Aluminum Sheet': { machine: 'Assembler', outputPerMin: 30, inputsPerMin: { 'Aluminum Ingot': 30, 'Copper Ingot': 10 } },
+			'Alclad Aluminum Sheet [Alt: Coated Alclad Sheet]': { machine: 'Assembler', outputPerMin: 36, inputsPerMin: { 'Aluminum Ingot': 30, 'Plastic': 10 } },
+			'Aluminum Casing': { machine: 'Constructor', outputPerMin: 70, inputsPerMin: { 'Aluminum Ingot': 90 } },
+			'Aluminum Casing [Alt: Alclad Casing]': { machine: 'Assembler', outputPerMin: 112.5, inputsPerMin: { 'Aluminum Ingot': 150, 'Copper Ingot': 75 } },
+			'Heat Sink': { machine: 'Assembler', outputPerMin: 7.5, inputsPerMin: { 'Alclad Aluminum Sheet': 37.5, 'Copper Sheet': 22.5 } },
+			'Heat Sink [Alt: Heat Exchanger]': { machine: 'Assembler', outputPerMin: 10, inputsPerMin: { 'Aluminum Casing': 30, 'Rubber': 30 } },
+			'Cooling System': { machine: 'Blender', outputPerMin: 6, inputsPerMin: { 'Heat Sink': 12, 'Rubber': 12, 'Water': 30, 'Nitrogen Gas': 150 } },
+			'Cooling System [Alt: Cooling Device]': { machine: 'Blender', outputPerMin: 7.5, inputsPerMin: { 'Heat Sink': 9, 'Motor': 2.25, 'Nitrogen Gas': 150 } },
+			'Fused Modular Frame': { machine: 'Blender', outputPerMin: 1.5, inputsPerMin: { 'Heavy Modular Frame': 1.5, 'Aluminum Casing': 75, 'Nitrogen Gas': 37.5 } },
+			'Fused Modular Frame [Alt: Heat-Fused Frame]': { machine: 'Blender', outputPerMin: 3, inputsPerMin: { 'Heavy Modular Frame': 3, 'Aluminum Ingot': 150, 'Nitrogen Gas': 30 } },
+			'Empty Canister': { machine: 'Constructor', outputPerMin: 60, inputsPerMin: { 'Iron Plate': 30 } },
+			'Empty Cannister': { machine: 'Constructor', outputPerMin: 60, inputsPerMin: { 'Iron Plate': 30 } },
+			'Empty Canister [Alt: Coated Iron Canister]': { machine: 'Constructor', outputPerMin: 60, inputsPerMin: { 'Iron Plate': 15, 'Copper Sheet': 15 } },
+			'Empty Canister [Alt: Steel Canister]': { machine: 'Constructor', outputPerMin: 40, inputsPerMin: { 'Steel Ingot': 40 } },
+			'Empty Fluid Tank': { machine: 'Constructor', outputPerMin: 60, inputsPerMin: { 'Aluminum Ingot': 60 } },
+			'Empty Fluid Tank [Alt: Steel Fluid Tank]': { machine: 'Constructor', outputPerMin: 40, inputsPerMin: { 'Steel Ingot': 60 } },
+			'Alumina Solution': { machine: 'Refinery', outputPerMin: 120, inputsPerMin: { 'Bauxite': 120, 'Water': 180 } },
+			'Alumina Solution [Alt: Sloppy Alumina]': { machine: 'Refinery', outputPerMin: 120, inputsPerMin: { 'Bauxite': 200, 'Water': 200 } },
+			'Sulfuric Acid': { machine: 'Refinery', outputPerMin: 50, inputsPerMin: { 'Sulfur': 50, 'Water': 50 } },
+			'Nitric Acid': { machine: 'Blender', outputPerMin: 30, inputsPerMin: { 'Nitrogen Gas': 120, 'Water': 30, 'Iron Plate': 10 } },
+			'Packaged Water': { machine: 'Packager', outputPerMin: 60, inputsPerMin: { 'Water': 60, 'Empty Canister': 60 } },
+			'Packaged Alumina Solution': { machine: 'Packager', outputPerMin: 120, inputsPerMin: { 'Alumina Solution': 120, 'Empty Canister': 120 } },
+			'Packaged Sulfuric Acid': { machine: 'Packager', outputPerMin: 40, inputsPerMin: { 'Sulfuric Acid': 40, 'Empty Canister': 40 } },
+			'Packaged Nitric Acid': { machine: 'Packager', outputPerMin: 30, inputsPerMin: { 'Nitric Acid': 30, 'Empty Fluid Tank': 30 } },
+			'Packaged Nitrogen Gas': { machine: 'Packager', outputPerMin: 60, inputsPerMin: { 'Nitrogen Gas': 240, 'Empty Fluid Tank': 60 } },
+			'Packaged Fuel': { machine: 'Packager', outputPerMin: 40, inputsPerMin: { 'Fuel': 40, 'Empty Canister': 40 } },
+			'Packaged Turbofuel': { machine: 'Packager', outputPerMin: 20, inputsPerMin: { 'Turbofuel': 20, 'Empty Canister': 20 } },
+			'Packaged Rocket Fuel': { machine: 'Packager', outputPerMin: 60, inputsPerMin: { 'Rocket Fuel': 60, 'Empty Fluid Tank': 60 } },
+			'Packaged Ionized Fuel': { machine: 'Packager', outputPerMin: 80, inputsPerMin: { 'Ionized Fuel': 80, 'Empty Fluid Tank': 80 } },
+			'Aluminum Scrap': { machine: 'Refinery', outputPerMin: 360, inputsPerMin: { 'Alumina Solution': 240, 'Coal': 120 } },
+			'Aluminum Scrap [Alt: Electrode Aluminum Scrap]': { machine: 'Refinery', outputPerMin: 300, inputsPerMin: { 'Alumina Solution': 180, 'Petroleum Coke': 60 } },
+			'Aluminum Scrap [Alt: Instant Scrap]': { machine: 'Blender', outputPerMin: 300, inputsPerMin: { 'Bauxite': 150, 'Coal': 100, 'Sulfuric Acid': 50, 'Water': 60 } },
+			'Polymer Resin': { machine: 'Refinery', outputPerMin: 130, inputsPerMin: { 'Crude Oil': 60 } },
+			'Petroleum Coke': { machine: 'Refinery', outputPerMin: 120, inputsPerMin: { 'Crude Oil': 40 } },
+			'High-Speed Connector': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Quickwire': 210, 'Cable': 37.5, 'Circuit Board': 3.75 } },
+			'High-Speed Connector [Alt: Silicon High-Speed Connector]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Quickwire': 90, 'Silica': 37.5, 'Circuit Board': 3 } },
+			'Reanimated SAM': { machine: 'Constructor', outputPerMin: 30, inputsPerMin: { 'SAM': 120 } },
+			'Reanimated SAM [Alt: Crystal Reanimation]': { machine: 'Constructor', outputPerMin: 45, inputsPerMin: { 'SAM': 120, 'Quartz Crystal': 30 } },
+			'SAM Fluctuator': { machine: 'Assembler', outputPerMin: 10, inputsPerMin: { 'Reanimated SAM': 60, 'Wire': 50 } },
+			'SAM Fluctuator [Alt: Crystal Fluctuator]': { machine: 'Assembler', outputPerMin: 12, inputsPerMin: { 'Reanimated SAM': 60, 'Quartz Crystal': 30 } },
+			'Supercomputer': { machine: 'Manufacturer', outputPerMin: 1.875, inputsPerMin: { 'Computer': 3.75, 'AI Limiter': 3.75, 'High-Speed Connector': 5.625, 'Plastic': 52.5 } },
+			'Supercomputer [Alt: OC Supercomputer]': { machine: 'Manufacturer', outputPerMin: 3, inputsPerMin: { 'Computer': 3.6, 'Radio Control Unit': 3, 'High-Speed Connector': 7.2, 'Cooling System': 3.6 } },
+			'Supercomputer [Alt: Super-State Computer]': { machine: 'Manufacturer', outputPerMin: 2.4, inputsPerMin: { 'Computer': 3.6, 'Electromagnetic Control Rod': 2.4, 'Battery': 24, 'Wire': 60 } },
+			'Radio Control Unit': { machine: 'Manufacturer', outputPerMin: 2.5, inputsPerMin: { 'Aluminum Casing': 40, 'Crystal Oscillator': 2.5, 'Computer': 2.5 } },
+			'Radio Control Unit [Alt: Radio Connection Unit]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Heat Sink': 15, 'High-Speed Connector': 7.5, 'Quartz Crystal': 45 } },
+			'Crystal Oscillator [Alt: Insulated Crystal Oscillator]': { machine: 'Manufacturer', outputPerMin: 5, inputsPerMin: { 'Quartz Crystal': 18, 'Rubber': 14, 'AI Limiter': 2.5 } },
+			'Diamonds': { machine: 'Particle Accelerator', outputPerMin: 30, inputsPerMin: { 'Coal': 600 } },
+			'Diamonds [Alt: Oil-Based Diamond]': { machine: 'Particle Accelerator', outputPerMin: 30, inputsPerMin: { 'Crude Oil': 200 } },
+			'Diamonds [Alt: Petroleum Diamond]': { machine: 'Particle Accelerator', outputPerMin: 30, inputsPerMin: { 'Petroleum Coke': 480 } },
+			'Time Crystal': { machine: 'Particle Accelerator', outputPerMin: 6, inputsPerMin: { 'Diamonds': 12, 'Reanimated SAM': 24 } },
+			'Dark Matter Residue': { machine: 'Refinery', outputPerMin: 50, inputsPerMin: { 'Reanimated SAM': 50, 'Sulfuric Acid': 25 } },
+			'Dark Matter Crystal': { machine: 'Particle Accelerator', outputPerMin: 10, inputsPerMin: { 'Diamonds': 30, 'Dark Matter Residue': 50 } },
+			'Copper Powder': { machine: 'Constructor', outputPerMin: 50, inputsPerMin: { 'Copper Ingot': 300 } },
+			'Pressure Conversion Cube': { machine: 'Assembler', outputPerMin: 1, inputsPerMin: { 'Fused Modular Frame': 1, 'Radio Control Unit': 2 } },
+			'Nuclear Pasta': { machine: 'Particle Accelerator', outputPerMin: 0.5, inputsPerMin: { 'Copper Powder': 100, 'Pressure Conversion Cube': 0.5 } },
+			'Singularity Cell': { machine: 'Manufacturer', outputPerMin: 10, inputsPerMin: { 'Nuclear Pasta': 1, 'Dark Matter Crystal': 20, 'Iron Plate': 40 } },
+			'Neural Quantum Processor': { machine: 'Quantum Encoder', outputPerMin: 1, inputsPerMin: { 'Supercomputer': 2, 'AI Limiter': 6, 'Crystal Oscillator': 2, 'Ficsite Ingot': 10 } },
+			'Neural Quantum Processor [Alt: Cognitive Quantum Processor]': { machine: 'Quantum Encoder', outputPerMin: 1.2, inputsPerMin: { 'Computer': 3, 'High-Speed Connector': 3, 'Time Crystal': 6, 'Ficsite Ingot': 8 } },
+			'Superposition Oscillator': { machine: 'Quantum Encoder', outputPerMin: 0.6, inputsPerMin: { 'Dark Matter Crystal': 30, 'Crystal Oscillator': 5, 'Alclad Aluminum Sheet': 45, 'Excited Photonic Matter': 30 } },
+			'Superposition Oscillator [Alt: Super-State Oscillator]': { machine: 'Quantum Encoder', outputPerMin: 0.8, inputsPerMin: { 'Supercomputer': 2, 'AI Limiter': 4, 'Dark Matter Crystal': 20 } },
+			'Alien Power Matrix': { machine: 'Quantum Encoder', outputPerMin: 0.5, inputsPerMin: { 'Superposition Oscillator': 1, 'Neural Quantum Processor': 1, 'Singularity Cell': 5, 'SAM Fluctuator': 10 } },
+			'Turbo Motor': { machine: 'Manufacturer', outputPerMin: 1.875, inputsPerMin: { 'Motor': 7.5, 'Radio Control Unit': 3.75, 'Cooling System': 3.75, 'Rubber': 45 } },
+			'Turbo Motor [Alt: Turbo Electric Motor]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Motor': 7.5, 'Electromagnetic Control Rod': 7.5, 'Battery': 30 } },
+			'Turbo Motor [Alt: Turbo Pressure Motor]': { machine: 'Manufacturer', outputPerMin: 3.75, inputsPerMin: { 'Motor': 7.5, 'Pressure Conversion Cube': 1.875, 'Packaged Nitrogen Gas': 45, 'Stator': 15 } },
+			'Battery': { machine: 'Blender', outputPerMin: 20, inputsPerMin: { 'Sulfuric Acid': 50, 'Alumina Solution': 40, 'Aluminum Casing': 20 } },
+			'Battery [Alt: Classic Battery]': { machine: 'Manufacturer', outputPerMin: 30, inputsPerMin: { 'Sulfur': 15, 'Alclad Aluminum Sheet': 7.5, 'Plastic': 15, 'Wire': 45 } },
+			'Alclad Aluminum Sheets': { machine: 'Assembler', outputPerMin: 30, inputsPerMin: { 'Aluminum Ingot': 30, 'Copper Ingot': 10 } },
+			'Alclad Aluminum Sheets [Alt: Coated Alclad Sheets]': { machine: 'Assembler', outputPerMin: 36, inputsPerMin: { 'Aluminum Ingot': 30, 'Plastic': 10 } },
+			'Electromagnetic Control Rod [Alt: Electromagnetic Connection Rod]': { machine: 'Assembler', outputPerMin: 8, inputsPerMin: { 'Stator': 8, 'High-Speed Connector': 4 } }
+		};
+
+		const rawItems = new Set(['Iron Ore', 'Copper Ore', 'Coal', 'Caterium Ore', 'Raw Quartz', 'SAM', 'Bauxite', 'Sulfur', 'Limestone', 'Crude Oil', 'Water', 'Nitrogen Gas', 'Petroleum Coke', 'Excited Photonic Matter', 'Power Shard']);
+ 
+		const machineDisplayOrder = ['Smelter', 'Foundry', 'Constructor', 'Assembler', 'Refinery', 'Packager', 'Manufacturer', 'Blender', 'Particle Accelerator', 'Quantum Encoder'];
+
+		const targetItemEl = document.getElementById('targetItem');
+		const targetRateEl = document.getElementById('targetRate');
+		const targetTierEl = document.getElementById('targetTier');
+		const tierChipsEl = document.getElementById('tierChips');
+		const targetSearchEl = document.getElementById('targetSearch');
+		const includeAltTargetsEl = document.getElementById('includeAltTargets');
+		const resultPanelEl = document.getElementById('resultPanel');
+		const savedRowsEl = document.getElementById('savedRows');
+		const phaseSummaryEl = document.getElementById('phaseSummary');
+		const selectedRecipePanelEl = document.getElementById('selectedRecipePanel');
+		const recipeChainExpandState = new Map();
+
+		function formatComparisonMachineLines(machineMap) {
+			const orderedMachines = getOrderedMachines(machineMap || {});
+			if (!orderedMachines.length) {
+				return '<li>None</li>';
+			}
+
+			return orderedMachines
+				.map((machine) => `<li>${machine}: <strong>${Number(machineMap[machine] || 0).toFixed(2)}</strong></li>`)
+				.join('');
+		}
+
+		function renderSmelterVsPureComparison(selectedItem, selectedRate, selectedOreType, resolvedRecipeName) {
+			const baseName = getBaseItemName(selectedItem);
+			const standardRecipeName = recipes[baseName]
+				? baseName
+				: Object.keys(recipes).find((name) => getBaseItemName(name) === baseName && !isAltRecipeName(name));
+			const pureRecipeName = Object.keys(recipes).find((name) => getBaseItemName(name) === baseName && name.includes(' [Alt: Pure '));
+
+			if (!standardRecipeName || !pureRecipeName) {
+				return '<p>Side-by-side comparison is available when both a Standard (Smelter) and Pure (Refinery) recipe exist for this item.</p>';
+			}
+
+			const standardEval = evaluateRecipeVariant(standardRecipeName, selectedRate, selectedOreType);
+			const pureEval = evaluateRecipeVariant(pureRecipeName, selectedRate, selectedOreType);
+
+			const standardRecommended = resolvedRecipeName === standardEval.recipeName;
+			const pureRecommended = resolvedRecipeName === pureEval.recipeName;
+
+			const standardOre = standardEval.requirements.raws[selectedOreType] || 0;
+			const pureOre = pureEval.requirements.raws[selectedOreType] || 0;
+
+			return `
+				<h3 style="margin:.8rem 0 .5rem;">Smelter vs Pure Refinery Comparison</h3>
+				<div class="split">
+					<section>
+						<p><strong>Standard Recipe:</strong> ${standardEval.recipeName}${standardRecommended ? ' <span class="ok">(Recommended)</span>' : ''}</p>
+						<p>${selectedOreType}: <strong>${standardOre.toFixed(1)}/min</strong></p>
+						<p>Smelters: <strong>${(standardEval.requirements.machines.Smelter || 0).toFixed(2)}</strong></p>
+						<p>Refineries: <strong>${(standardEval.requirements.machines.Refinery || 0).toFixed(2)}</strong></p>
+						<p>Total Machines: <strong>${standardEval.totalMachines.toFixed(2)}</strong></p>
+						<ul>${formatComparisonMachineLines(standardEval.requirements.machines)}</ul>
+					</section>
+					<section>
+						<p><strong>Pure Recipe:</strong> ${pureEval.recipeName}${pureRecommended ? ' <span class="ok">(Recommended)</span>' : ''}</p>
+						<p>${selectedOreType}: <strong>${pureOre.toFixed(1)}/min</strong></p>
+						<p>Smelters: <strong>${(pureEval.requirements.machines.Smelter || 0).toFixed(2)}</strong></p>
+						<p>Refineries: <strong>${(pureEval.requirements.machines.Refinery || 0).toFixed(2)}</strong></p>
+						<p>Total Machines: <strong>${pureEval.totalMachines.toFixed(2)}</strong></p>
+						<ul>${formatComparisonMachineLines(pureEval.requirements.machines)}</ul>
+					</section>
+				</div>
+			`;
+		}
+
+		const tierOrder = ['Tier 0', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4', 'Tier 5'];
+		const itemTierByBase = {
+			'Iron Ingot': 'Tier 0',
+			'Copper Ingot': 'Tier 0',
+			'Caterium Ingot': 'Tier 0',
+			'Aluminum Ingot': 'Tier 4',
+			'Ficsite Ingot': 'Tier 5',
+			'Steel Ingot': 'Tier 2',
+			'Iron Plate': 'Tier 0',
+			'Iron Rod': 'Tier 0',
+			'Steel Pipe': 'Tier 2',
+			'Iron Pipe': 'Tier 2',
+			'Steel Beam': 'Tier 2',
+			'Copper Sheet': 'Tier 1',
+			'Quickwire': 'Tier 1',
+			'Quartz Crystal': 'Tier 2',
+			'Silica': 'Tier 2',
+			'Screw': 'Tier 0',
+			'Wire': 'Tier 0',
+			'Cable': 'Tier 0',
+			'Concrete': 'Tier 0',
+			'Compacted Coal': 'Tier 3',
+			'Black Powder': 'Tier 3',
+			'Heavy Oil Residue': 'Tier 3',
+			'Smokeless Powder': 'Tier 4',
+			'Fuel': 'Tier 3',
+			'Turbofuel': 'Tier 4',
+			'Rocket Fuel': 'Tier 5',
+			'Ionized Fuel': 'Tier 5',
+			'Plastic': 'Tier 3',
+			'Rubber': 'Tier 3',
+			'Reinforced Iron Plate': 'Tier 1',
+			'Rotor': 'Tier 1',
+			'Stator': 'Tier 2',
+			'AI Limiter': 'Tier 3',
+			'Circuit Board': 'Tier 3',
+			'Encased Industrial Beam': 'Tier 2',
+			'Modular Framework': 'Tier 1',
+			'Modular Frame': 'Tier 2',
+			'Motor': 'Tier 2',
+			'Electromagnetic Control Rod': 'Tier 4',
+			'Crystal Oscillator': 'Tier 4',
+			'Computer': 'Tier 4',
+			'Heavy Modular Frame': 'Tier 4',
+			'Alclad Aluminum Sheet': 'Tier 4',
+			'Alclad Aluminum Sheets': 'Tier 4',
+			'Aluminum Casing': 'Tier 4',
+			'Heat Sink': 'Tier 4',
+			'Cooling System': 'Tier 4',
+			'Fused Modular Frame': 'Tier 4',
+			'Empty Canister': 'Tier 1',
+			'Empty Cannister': 'Tier 1',
+			'Empty Fluid Tank': 'Tier 4',
+			'Alumina Solution': 'Tier 4',
+			'Sulfuric Acid': 'Tier 4',
+			'Nitric Acid': 'Tier 5',
+			'Packaged Water': 'Tier 1',
+			'Packaged Alumina Solution': 'Tier 4',
+			'Packaged Sulfuric Acid': 'Tier 4',
+			'Packaged Nitric Acid': 'Tier 5',
+			'Packaged Nitrogen Gas': 'Tier 5',
+			'Packaged Fuel': 'Tier 3',
+			'Packaged Turbofuel': 'Tier 4',
+			'Packaged Rocket Fuel': 'Tier 5',
+			'Packaged Ionized Fuel': 'Tier 5',
+			'Aluminum Scrap': 'Tier 4',
+			'Polymer Resin': 'Tier 3',
+			'Petroleum Coke': 'Tier 3',
+			'High-Speed Connector': 'Tier 4',
+			'Reanimated SAM': 'Tier 5',
+			'SAM Fluctuator': 'Tier 5',
+			'Supercomputer': 'Tier 5',
+			'Radio Control Unit': 'Tier 4',
+			'Diamonds': 'Tier 5',
+			'Time Crystal': 'Tier 5',
+			'Dark Matter Residue': 'Tier 5',
+			'Dark Matter Crystal': 'Tier 5',
+			'Copper Powder': 'Tier 5',
+			'Pressure Conversion Cube': 'Tier 5',
+			'Nuclear Pasta': 'Tier 5',
+			'Singularity Cell': 'Tier 5',
+			'Neural Quantum Processor': 'Tier 5',
+			'Superposition Oscillator': 'Tier 5',
+			'Alien Power Matrix': 'Tier 5',
+			'Turbo Motor': 'Tier 5',
+			'Battery': 'Tier 4'
+		};
+
+		function getBaseItemName(itemName) {
+			return itemName.split(' [Alt:')[0];
+		}
+
+		function getItemTier(itemName) {
+			const base = getBaseItemName(itemName);
+			return itemTierByBase[base] || 'Tier 5';
+		}
+
+		function rebuildTargetItemList() {
+			const previousSelection = targetItemEl.value;
+			const tierFilter = targetTierEl.value;
+			const search = (targetSearchEl.value || '').trim().toLowerCase();
+			const includeAlts = includeAltTargetsEl.checked;
+
+			const filtered = Object.keys(recipes)
+				.filter((name) => includeAlts || !isAltRecipeName(name))
+				.filter((name) => tierFilter === 'all' || getItemTier(name) === tierFilter)
+				.filter((name) => !search || name.toLowerCase().includes(search))
+				.sort((a, b) => a.localeCompare(b));
+
+			targetItemEl.innerHTML = '';
+
+			const byTier = new Map();
+			filtered.forEach((name) => {
+				const tier = getItemTier(name);
+				if (!byTier.has(tier)) {
+					byTier.set(tier, []);
+				}
+				byTier.get(tier).push(name);
+			});
+
+			tierOrder.forEach((tier) => {
+				const names = byTier.get(tier) || [];
+				if (!names.length) {
+					return;
+				}
+
+				const group = document.createElement('optgroup');
+				group.label = tier;
+
+				names.forEach((name) => {
+					const option = document.createElement('option');
+					option.value = name;
+					option.textContent = name;
+					group.appendChild(option);
+				});
+
+				targetItemEl.appendChild(group);
+			});
+
+			if (!filtered.length) {
+				const option = document.createElement('option');
+				option.value = '';
+				option.textContent = 'No items match current filter';
+				targetItemEl.appendChild(option);
+				targetItemEl.value = '';
+				return;
+			}
+
+			targetItemEl.value = filtered.includes(previousSelection) ? previousSelection : filtered[0];
+		}
+
+		function updateTierChipState() {
+			const activeTier = targetTierEl.value;
+			const chips = tierChipsEl.querySelectorAll('.tier-chip');
+			chips.forEach((chip) => {
+				chip.classList.toggle('active', chip.dataset.tier === activeTier);
+			});
+		}
+
+		function isAltRecipeName(itemName) {
+			return itemName.includes(' [Alt:');
+		}
+
+		function getVariantRecipeNames(itemName) {
+			const baseName = getBaseItemName(itemName);
+			return Object.keys(recipes).filter((name) => getBaseItemName(name) === baseName);
+		}
+
+		function getPureVariantName(baseItemName) {
+			return Object.keys(recipes).find((name) => getBaseItemName(name) === baseItemName && name.includes(' [Alt: Pure ')) || null;
+		}
+
+		function getRecipeNameForComputation(itemName, options = {}) {
+			if (isAltRecipeName(itemName)) {
+				return itemName;
+			}
+
+			if (options.forcePureIngots) {
+				const pureVariant = getPureVariantName(itemName);
+				if (pureVariant) {
+					return pureVariant;
+				}
+			}
+
+			return itemName;
+		}
+
+		function evaluateRecipeVariant(recipeName, targetRate, oreType, options = {}) {
+			const requirements = computeRequirements(recipeName, targetRate, { machines: {}, raws: {} }, options);
+			const oreNeed = requirements.raws[oreType] || 0;
+			const totalMachines = Object.values(requirements.machines).reduce((sum, count) => sum + count, 0);
+			const smelterCount = requirements.machines.Smelter || 0;
+
+			return {
+				recipeName,
+				requirements,
+				oreNeed,
+				totalMachines,
+				smelterCount
+			};
+		}
+
+		function resolveTargetRecipe(selectedRecipeName, targetRate, oreType) {
+			const variants = getVariantRecipeNames(selectedRecipeName);
+			const selectedIsAlt = isAltRecipeName(selectedRecipeName);
+
+			if (selectedIsAlt || variants.length <= 1) {
+				const selected = evaluateRecipeVariant(selectedRecipeName, targetRate, oreType);
+				const recommendation = selectedIsAlt
+					? `Alt recipe selected: ${selectedRecipeName}`
+					: 'No alternate recipe available for this target item.';
+
+				return {
+					targetBaseItem: getBaseItemName(selectedRecipeName),
+					selectedRecipeName,
+					usedRecipeName: selected.recipeName,
+					usedAltRecipe: isAltRecipeName(selected.recipeName),
+					recommendation,
+					smeltersSaved: 0,
+					computationOptions: { forcePureIngots: false },
+					requirements: selected.requirements
+				};
+			}
+
+			const candidateEvals = variants.map((name) => evaluateRecipeVariant(name, targetRate, oreType));
+
+			const baseName = getBaseItemName(selectedRecipeName);
+			const standardEval = candidateEvals.find((entry) => entry.recipeName === baseName)
+				|| candidateEvals.find((entry) => !isAltRecipeName(entry.recipeName))
+				|| null;
+
+			const pureCandidates = candidateEvals.filter((entry) => entry.recipeName.includes(' [Alt: Pure '));
+
+			let bestPureOverStandard = null;
+			if (standardEval && pureCandidates.length) {
+				const pureBetter = pureCandidates.filter((entry) => entry.smelterCount < standardEval.smelterCount);
+				if (pureBetter.length) {
+					pureBetter.sort((a, b) => {
+						if (a.smelterCount !== b.smelterCount) {
+							return a.smelterCount - b.smelterCount;
+						}
+						if (a.oreNeed !== b.oreNeed) {
+							return a.oreNeed - b.oreNeed;
+						}
+						return a.totalMachines - b.totalMachines;
+					});
+					bestPureOverStandard = pureBetter[0];
+				}
+			}
+
+			let best;
+			let recommendation;
+			let smeltersSaved = 0;
+			let computationOptions = { forcePureIngots: false };
+
+			if (bestPureOverStandard) {
+				best = bestPureOverStandard;
+				smeltersSaved = Math.max(0, (standardEval ? standardEval.smelterCount : 0) - best.smelterCount);
+				recommendation = `Suggested better recipe used: ${best.recipeName} (reduces Smelter usage vs standard). Smelters Saved: ${smeltersSaved.toFixed(2)}.`;
+			} else {
+				candidateEvals.sort((a, b) => {
+					if (a.oreNeed !== b.oreNeed) {
+						return a.oreNeed - b.oreNeed;
+					}
+					return a.totalMachines - b.totalMachines;
+				});
+
+				best = candidateEvals[0];
+				recommendation = isAltRecipeName(best.recipeName)
+					? `Suggested better recipe used: ${best.recipeName} (lower ${oreType} demand and/or fewer machines).`
+					: 'Standard recipe remains best for current ore type and target rate.';
+			}
+
+			const usedAltRecipe = isAltRecipeName(best.recipeName);
+			const targetTier = getItemTier(best.recipeName);
+			const isLateGame = targetTier === 'Tier 4' || targetTier === 'Tier 5';
+			const smelterHeavyThreshold = 6;
+
+			if (isLateGame) {
+				const standardIngotMode = evaluateRecipeVariant(best.recipeName, targetRate, oreType, { forcePureIngots: false });
+				const pureIngotMode = evaluateRecipeVariant(best.recipeName, targetRate, oreType, { forcePureIngots: true });
+				const standardSmelters = standardIngotMode.smelterCount;
+				const pureSmelters = pureIngotMode.smelterCount;
+
+				const pureIngotChainBetter = pureSmelters < standardSmelters
+					|| (pureSmelters === standardSmelters && pureIngotMode.totalMachines < standardIngotMode.totalMachines);
+
+				if (pureIngotChainBetter && standardSmelters >= smelterHeavyThreshold) {
+					best = pureIngotMode;
+					computationOptions = { forcePureIngots: true };
+					smeltersSaved = Math.max(smeltersSaved, standardSmelters - pureSmelters);
+					recommendation = `Late-game chain optimization: using Pure Ingot paths reduces Smelter load. Smelters Saved: ${smeltersSaved.toFixed(2)}.`;
+				}
+			}
+
+			return {
+				targetBaseItem: getBaseItemName(selectedRecipeName),
+				selectedRecipeName,
+				usedRecipeName: best.recipeName,
+				usedAltRecipe,
+				recommendation,
+				smeltersSaved,
+				computationOptions,
+				requirements: best.requirements
+			};
+		}
+
+		function computeRequirements(itemName, ratePerMin, acc = { machines: {}, raws: {} }, options = {}) {
+			if (rawItems.has(itemName)) {
+				acc.raws[itemName] = (acc.raws[itemName] || 0) + ratePerMin;
+				return acc;
+			}
+
+			const recipeName = getRecipeNameForComputation(itemName, options);
+			const recipe = recipes[recipeName];
+			if (!recipe) {
+				return acc;
+			}
+
+			const machineCount = ratePerMin / recipe.outputPerMin;
+			acc.machines[recipe.machine] = (acc.machines[recipe.machine] || 0) + machineCount;
+
+			Object.entries(recipe.inputsPerMin).forEach(([name, inputRate]) => {
+				computeRequirements(name, inputRate * machineCount, acc, options);
+			});
+
+			return acc;
+		}
+
+		function loadOrePlans() {
+			try {
+				return JSON.parse(localStorage.getItem(ORE_STORAGE_KEY) || '[]');
+			} catch (error) {
+				return [];
+			}
+		}
+
+		function saveOrePlans(rows) {
+			localStorage.setItem(ORE_STORAGE_KEY, JSON.stringify(rows));
+		}
+
+		function getEvenMachineClockPlan(requiredCount, machineName) {
+			if (!Number.isFinite(requiredCount) || requiredCount <= 0) {
+				return null;
+			}
+
+			if (machineName !== 'Constructor' && machineName !== 'Assembler') {
+				return null;
+			}
+
+			const minMachineCount = Math.max(1, Math.ceil(requiredCount / 2.5));
+			const maxMachineCount = Math.max(minMachineCount + 40, Math.ceil(requiredCount) + 40);
+
+			let bestPlan = null;
+
+			for (let machineCount = minMachineCount; machineCount <= maxMachineCount; machineCount += 1) {
+				if (machineCount % 2 !== 0) {
+					continue;
+				}
+
+				const clockPercent = (requiredCount / machineCount) * 100;
+				if (clockPercent < 1 || clockPercent > 250) {
+					continue;
+				}
+
+				const countDelta = Math.abs(machineCount - requiredCount);
+				const clockDelta = Math.abs(clockPercent - 100);
+
+				if (!bestPlan) {
+					bestPlan = { machineCount, clockPercent, countDelta, clockDelta };
+					continue;
+				}
+
+				if (
+					countDelta < bestPlan.countDelta ||
+					(countDelta === bestPlan.countDelta && clockDelta < bestPlan.clockDelta)
+				) {
+					bestPlan = { machineCount, clockPercent, countDelta, clockDelta };
+				}
+			}
+
+			if (!bestPlan) {
+				return null;
+			}
+
+			const mode = bestPlan.clockPercent < 100 ? 'Underclock' : bestPlan.clockPercent > 100 ? 'Overclock' : '100%';
+
+			return {
+				machineCount: bestPlan.machineCount,
+				clockPercent: bestPlan.clockPercent,
+				mode
+			};
+		}
+
+		function getOrderedMachines(machineMap) {
+			const present = Object.keys(machineMap || {}).filter((name) => (machineMap[name] || 0) > 0);
+			const ordered = machineDisplayOrder.filter((name) => present.includes(name));
+			const extra = present.filter((name) => !machineDisplayOrder.includes(name)).sort();
+			return [...ordered, ...extra];
+		}
+
+		function formatMachineLines(machines, machinePlans) {
+			const orderedMachines = getOrderedMachines(machines);
+			if (!orderedMachines.length) {
+				return 'None';
+			}
+
+			return orderedMachines
+				.map((machine) => {
+					const required = (machines[machine] || 0).toFixed(2);
+					const clockPlan = machinePlans ? machinePlans[machine] : null;
+
+					if (!clockPlan) {
+						return `${machine}: ${required}`;
+					}
+
+					return `${machine}: ${required} → ${clockPlan.machineCount} machines @ ${clockPlan.clockPercent.toFixed(1)}% (${clockPlan.mode})`;
+				})
+				.join('<br>');
+		}
+
+		function buildPlanFromInputs() {
+			const spotName = (document.getElementById('spotName').value || '').trim() || 'Unnamed Spot';
+			const phase = document.getElementById('phase').value;
+			const oreType = document.getElementById('oreType').value;
+			const purity = document.getElementById('purity').value;
+			const minerMk = Number(document.getElementById('minerMk').value);
+			const clock = Number(document.getElementById('clock').value) || 100;
+			const targetItem = document.getElementById('targetItem').value;
+			const targetRate = Number(document.getElementById('targetRate').value) || 0;
+			const builtNow = (document.getElementById('builtNow').value || '').trim();
+			const needsNext = (document.getElementById('needsNext').value || '').trim();
+
+			const nodeOutput = (minerRates[purity][minerMk] * clock) / 100;
+			const resolved = resolveTargetRecipe(targetItem, targetRate, oreType);
+			const req = resolved.requirements;
+			const oreNeeded = req.raws[oreType] || 0;
+			const oreDiff = nodeOutput - oreNeeded;
+			const statusText = oreDiff >= 0
+				? `Surplus ${oreDiff.toFixed(1)}/min`
+				: `Deficit ${Math.abs(oreDiff).toFixed(1)}/min`;
+
+			const machinePlans = {
+				Constructor: getEvenMachineClockPlan(req.machines.Constructor || 0, 'Constructor'),
+				Assembler: getEvenMachineClockPlan(req.machines.Assembler || 0, 'Assembler')
+			};
+
+			return {
+				id: crypto.randomUUID(),
+				spotName,
+				phase,
+				oreType,
+				purity,
+				minerMk,
+				clock,
+				targetItem: resolved.targetBaseItem,
+				targetItemSelected: resolved.selectedRecipeName,
+				targetRecipeUsed: resolved.usedRecipeName,
+				usedAltRecipe: resolved.usedAltRecipe,
+				recipeRecommendation: resolved.recommendation,
+				smeltersSaved: resolved.smeltersSaved || 0,
+				computationOptions: resolved.computationOptions || { forcePureIngots: false },
+				targetRate,
+				nodeOutput,
+				machines: req.machines,
+				raws: req.raws,
+				machinePlans,
+				oreNeeded,
+				oreDiff,
+				statusText,
+				builtNow,
+				needsNext,
+				savedAt: new Date().toISOString()
+			};
+		}
+
+		function renderResult(plan) {
+			const machineRows = formatMachineLines(plan.machines, plan.machinePlans);
+
+			const rawRows = Object.entries(plan.raws)
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([name, value]) => `${name}: ${value.toFixed(1)}/min`)
+				.join('<br>') || 'None';
+
+			const statusClass = plan.oreDiff >= 0 ? 'ok' : 'bad';
+
+			resultPanelEl.innerHTML = `
+				<div><strong>${plan.spotName}</strong> (${plan.phase})</div>
+				<div>Node Output: ${plan.oreType} ${plan.nodeOutput.toFixed(1)}/min</div>
+				<div>Target: ${plan.targetItem} @ ${plan.targetRate.toFixed(1)}/min</div>
+				<div><strong>Recipe Used:</strong> ${plan.targetRecipeUsed}${plan.usedAltRecipe ? ' <span class="warn">(ALT)</span>' : ''}</div>
+				<div><strong>Recommendation:</strong> ${plan.recipeRecommendation}</div>
+				<div><strong>Smelters Saved:</strong> ${Number(plan.smeltersSaved || 0).toFixed(2)}</div>
+				<hr>
+				<div><strong>Required Machines</strong><br>${machineRows}</div>
+				<div style="margin-top:.4rem;"><strong>Raw Inputs</strong><br>${rawRows}</div>
+				<div style="margin-top:.4rem;"><strong>Clock Rule</strong><br>Constructors and Assemblers are adjusted to an even machine count using 1%–250% clock.</div>
+				<div style="margin-top:.4rem;" class="${statusClass}">Ore Balance: ${plan.statusText}</div>
+			`;
+		}
+
+		function renderSavedRows() {
+			const rows = loadOrePlans();
+
+			if (!rows.length) {
+				savedRowsEl.innerHTML = '<tr><td colspan="8">No ore node plans saved yet.</td></tr>';
+				return;
+			}
+
+			savedRowsEl.innerHTML = rows
+				.map((row) => {
+					const statusClass = row.oreDiff >= 0 ? 'ok' : 'bad';
+					const machineSummary = getOrderedMachines(row.machines)
+						.map((machine) => {
+							const clockPlan = row.machinePlans ? row.machinePlans[machine] : null;
+							const shortMachine = machine.slice(0, 3).toUpperCase();
+
+							if (clockPlan) {
+								return `${shortMachine}:${clockPlan.machineCount}@${Number(clockPlan.clockPercent).toFixed(1)}%`;
+							}
+
+							return `${shortMachine}:${(row.machines[machine] || 0).toFixed(1)}`;
+						})
+						.join(' ');
+					const notes = `Built: ${row.builtNow || '-'}<br>Need: ${row.needsNext || '-'}<br>Recipe: ${row.targetRecipeUsed || row.targetItem}${row.usedAltRecipe ? ' (ALT)' : ''}<br>Smelters Saved: ${Number(row.smeltersSaved || 0).toFixed(2)}`;
+
+					return `
+						<tr>
+							<td>${row.spotName}</td>
+							<td>${row.phase}</td>
+							<td>${row.oreType} (${row.purity})</td>
+							<td>${row.targetItem} @ ${Number(row.targetRate).toFixed(1)}/min</td>
+							<td class="mono">${machineSummary}</td>
+							<td>${notes}</td>
+							<td class="${statusClass}">${row.statusText}</td>
+							<td><button type="button" class="muted" data-delete-id="${row.id}">Delete</button></td>
+						</tr>
+					`;
+				})
+				.join('');
+		}
+
+		function collectRecipeChain(itemName, ratePerMin, depth = 0, rows = [], options = {}, parentId = null, context = { nextId: 1 }) {
+			const nodeId = `n${context.nextId++}`;
+			const recipeName = getRecipeNameForComputation(itemName, options);
+			const recipe = recipes[recipeName];
+			if (!recipe) {
+				rows.push({ id: nodeId, parentId, depth, itemName, ratePerMin, machine: 'Raw Resource', machineCount: 0, inputs: [] });
+				return rows;
+			}
+
+			const machineCount = ratePerMin / recipe.outputPerMin;
+			const inputs = Object.entries(recipe.inputsPerMin).map(([inputName, inputRate]) => ({
+				name: inputName,
+				ratePerMin: inputRate * machineCount
+			}));
+
+			rows.push({ id: nodeId, parentId, depth, itemName: recipeName, ratePerMin, machine: recipe.machine, machineCount, inputs });
+
+			inputs.forEach((input) => {
+				collectRecipeChain(input.name, input.ratePerMin, depth + 1, rows, options, nodeId, context);
+			});
+
+			return rows;
+		}
+
+		function isChainRowVisible(row, rowById, expandedRows) {
+			if (!row.parentId) {
+				return true;
+			}
+
+			let currentParentId = row.parentId;
+			while (currentParentId) {
+				if (!expandedRows.has(currentParentId)) {
+					return false;
+				}
+
+				const parentRow = rowById.get(currentParentId);
+				currentParentId = parentRow ? parentRow.parentId : null;
+			}
+
+			return true;
+		}
+
+		function getCurrentRecipeChainContext() {
+			const selectedItem = targetItemEl.value;
+			const selectedRate = Number(targetRateEl.value) || 0;
+			const selectedOreType = document.getElementById('oreType').value;
+
+			if (!selectedItem || selectedRate <= 0) {
+				return null;
+			}
+
+			const resolved = resolveTargetRecipe(selectedItem, selectedRate, selectedOreType);
+			const chainRows = collectRecipeChain(resolved.usedRecipeName, selectedRate, 0, [], resolved.computationOptions || { forcePureIngots: false });
+			const chainStateKey = `${resolved.usedRecipeName}|${selectedRate.toFixed(3)}|${selectedOreType}`;
+
+			return {
+				resolved,
+				selectedItem,
+				selectedRate,
+				selectedOreType,
+				chainRows,
+				chainStateKey
+			};
+		}
+
+		function getRecommendedRecipeForChainRow(itemName, ratePerMin, oreType, cache) {
+			const cacheKey = `${itemName}|${ratePerMin.toFixed(4)}|${oreType}`;
+			if (cache.has(cacheKey)) {
+				return cache.get(cacheKey);
+			}
+
+			const resolved = resolveTargetRecipe(itemName, ratePerMin, oreType);
+			const recommendedRecipe = resolved.usedRecipeName || itemName;
+			cache.set(cacheKey, recommendedRecipe);
+			return recommendedRecipe;
+		}
+
+		function renderSelectedRecipe() {
+			const selectedItem = targetItemEl.value;
+			const selectedRate = Number(targetRateEl.value) || 0;
+			const selectedOreType = document.getElementById('oreType').value;
+
+			if (!selectedItem || selectedRate <= 0) {
+				selectedRecipePanelEl.innerHTML = '<p>Choose a target item and rate to view its recipe chain.</p>';
+				return;
+			}
+
+			const resolved = resolveTargetRecipe(selectedItem, selectedRate, selectedOreType);
+			const machineNeeds = resolved.requirements;
+			const machineSummary = getOrderedMachines(machineNeeds.machines)
+				.map((machine) => `<li>${machine}: <strong>${(machineNeeds.machines[machine] || 0).toFixed(2)}</strong></li>`)
+				.join('');
+
+			const chainRows = collectRecipeChain(resolved.usedRecipeName, selectedRate, 0, [], resolved.computationOptions || { forcePureIngots: false });
+			const rowById = new Map(chainRows.map((row) => [row.id, row]));
+			const childrenByParentId = new Map();
+
+			chainRows.forEach((row) => {
+				if (!row.parentId) {
+					return;
+				}
+
+				if (!childrenByParentId.has(row.parentId)) {
+					childrenByParentId.set(row.parentId, []);
+				}
+
+				childrenByParentId.get(row.parentId).push(row.id);
+			});
+
+			const chainStateKey = `${resolved.usedRecipeName}|${selectedRate.toFixed(3)}|${selectedOreType}`;
+			if (!recipeChainExpandState.has(chainStateKey)) {
+				recipeChainExpandState.set(chainStateKey, new Set(chainRows.length ? [chainRows[0].id] : []));
+			}
+
+			const expandedRows = recipeChainExpandState.get(chainStateKey);
+			const chainRecommendationCache = new Map();
+			const chainHtml = chainRows
+				.map((row) => {
+					const rowVisible = isChainRowVisible(row, rowById, expandedRows);
+					const leftPad = row.depth * 18;
+					const childIds = childrenByParentId.get(row.id) || [];
+					const hasChildren = childIds.length > 0;
+					const isExpanded = expandedRows.has(row.id);
+					const toggleBtn = hasChildren
+						? `<button type="button" class="muted chain-toggle" data-chain-key="${chainStateKey}" data-row-id="${row.id}" style="padding:.1rem .35rem; margin-right:.35rem;">${isExpanded ? '−' : '+'}</button>`
+						: '<span style="display:inline-block; width:1.8rem;"></span>';
+					const machineText = row.machine === 'Raw Resource'
+						? row.machine
+						: `${row.machine} (${Number(row.machineCount || 0).toFixed(2)})`;
+					const recommendedRecipe = row.machine === 'Raw Resource'
+						? null
+						: getRecommendedRecipeForChainRow(row.itemName, row.ratePerMin, selectedOreType, chainRecommendationCache);
+					const itemText = row.machine === 'Raw Resource'
+						? row.itemName
+						: `${row.itemName} <span style="color:var(--muted); font-size:.8rem;">(Rec: ${recommendedRecipe})</span>`;
+					const inputText = row.inputs.length
+						? row.inputs.map((input) => `${input.name} (${input.ratePerMin.toFixed(1)}/min)`).join(', ')
+						: 'No ingredients';
+
+					return `<tr>
+						<td style="padding-left:${leftPad + 8}px;">${toggleBtn}${itemText}</td>
+						<td>${row.ratePerMin.toFixed(1)}/min</td>
+						<td>${machineText}</td>
+						<td>${inputText}</td>
+					</tr>`
+						.replace('<tr>', `<tr style="display:${rowVisible ? 'table-row' : 'none'};">`);
+				})
+				.join('');
+
+			const compareHtml = renderSmelterVsPureComparison(selectedItem, selectedRate, selectedOreType, resolved.usedRecipeName);
+
+			selectedRecipePanelEl.innerHTML = `
+				<div class="split">
+					<section>
+						<h3 style="margin-top:0;">Machine Totals (${resolved.targetBaseItem} @ ${selectedRate.toFixed(1)}/min)</h3>
+						<p><strong>Recipe Used:</strong> ${resolved.usedRecipeName}${resolved.usedAltRecipe ? ' <span class="warn">(ALT)</span>' : ''}</p>
+						<p><strong>Recommendation:</strong> ${resolved.recommendation}</p>
+						<p><strong>Smelters Saved:</strong> ${Number(resolved.smeltersSaved || 0).toFixed(2)}</p>
+						<ul>${machineSummary}</ul>
+					</section>
+					<section>
+						<h3 style="margin-top:0;">Recipe Chain</h3>
+						<p>Each primary chain is collapsed by default. Use + / − to expand or collapse branches.</p>
+						<div class="row" style="margin-bottom:.45rem;">
+							<button type="button" class="muted chain-bulk" data-chain-action="expand">Expand all</button>
+							<button type="button" class="muted chain-bulk" data-chain-action="collapse">Collapse all</button>
+						</div>
+						<table>
+							<thead>
+								<tr><th>Item</th><th>Rate</th><th>Machine</th><th>Ingredients Needed</th></tr>
+							</thead>
+							<tbody>${chainHtml}</tbody>
+						</table>
+					</section>
+				</div>
+				${compareHtml}
+			`;
+		}
+
+		function renderPhaseSummary() {
+			const rows = loadOrePlans();
+			if (!rows.length) {
+				phaseSummaryEl.innerHTML = '<p>No saved plans yet.</p>';
+				return;
+			}
+
+			const phaseMap = new Map();
+			rows.forEach((row) => {
+				if (!phaseMap.has(row.phase)) {
+					phaseMap.set(row.phase, { count: 0, deficits: 0, surplus: 0 });
+				}
+
+				const info = phaseMap.get(row.phase);
+				info.count += 1;
+				if (row.oreDiff < 0) {
+					info.deficits += 1;
+				} else {
+					info.surplus += 1;
+				}
+			});
+
+			const phaseRows = Array.from(phaseMap.entries())
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([phase, info]) => {
+					const health = info.deficits === 0 ? '<span class="ok">On Track</span>' : '<span class="warn">Needs Buildout</span>';
+					return `<tr><td>${phase}</td><td>${info.count}</td><td>${info.surplus}</td><td>${info.deficits}</td><td>${health}</td></tr>`;
+				})
+				.join('');
+
+			phaseSummaryEl.innerHTML = `
+				<table>
+					<thead>
+						<tr><th>Phase</th><th>Nodes</th><th>Balanced</th><th>Deficits</th><th>Status</th></tr>
+					</thead>
+					<tbody>${phaseRows}</tbody>
+				</table>
+			`;
+		}
+
+		function clearInputs() {
+			document.getElementById('spotName').value = '';
+			document.getElementById('phase').value = 'Phase 1';
+			document.getElementById('oreType').value = 'Iron Ore';
+			document.getElementById('purity').value = 'Normal';
+			document.getElementById('minerMk').value = '2';
+			document.getElementById('clock').value = '100';
+			document.getElementById('targetRate').value = '60';
+			document.getElementById('builtNow').value = '';
+			document.getElementById('needsNext').value = '';
+		}
+
+		document.getElementById('calcBtn').addEventListener('click', () => {
+			const plan = buildPlanFromInputs();
+			renderResult(plan);
+			renderSelectedRecipe();
+		});
+
+		document.getElementById('saveBtn').addEventListener('click', () => {
+			const plan = buildPlanFromInputs();
+			renderResult(plan);
+
+			const rows = loadOrePlans();
+			rows.push(plan);
+			saveOrePlans(rows);
+
+			renderSavedRows();
+			renderPhaseSummary();
+		});
+
+		document.getElementById('clearBtn').addEventListener('click', () => {
+			clearInputs();
+			resultPanelEl.innerHTML = '';
+			renderSelectedRecipe();
+		});
+
+		targetItemEl.addEventListener('change', renderSelectedRecipe);
+		targetRateEl.addEventListener('input', renderSelectedRecipe);
+		document.getElementById('oreType').addEventListener('change', renderSelectedRecipe);
+		targetTierEl.addEventListener('change', () => {
+			rebuildTargetItemList();
+			updateTierChipState();
+			renderSelectedRecipe();
+		});
+		targetSearchEl.addEventListener('input', () => {
+			rebuildTargetItemList();
+			renderSelectedRecipe();
+		});
+		includeAltTargetsEl.addEventListener('change', () => {
+			rebuildTargetItemList();
+			renderSelectedRecipe();
+		});
+
+		tierChipsEl.addEventListener('click', (event) => {
+			const button = event.target.closest('button[data-tier]');
+			if (!button) {
+				return;
+			}
+
+			targetTierEl.value = button.dataset.tier;
+			rebuildTargetItemList();
+			updateTierChipState();
+			renderSelectedRecipe();
+		});
+
+		savedRowsEl.addEventListener('click', (event) => {
+			const button = event.target.closest('button[data-delete-id]');
+			if (!button) {
+				return;
+			}
+
+			const deleteId = button.getAttribute('data-delete-id');
+			const rows = loadOrePlans().filter((row) => row.id !== deleteId);
+			saveOrePlans(rows);
+			renderSavedRows();
+			renderPhaseSummary();
+		});
+
+		selectedRecipePanelEl.addEventListener('click', (event) => {
+			const bulkButton = event.target.closest('button.chain-bulk[data-chain-action]');
+			if (bulkButton) {
+				const chainContext = getCurrentRecipeChainContext();
+				if (!chainContext) {
+					return;
+				}
+
+				if (!recipeChainExpandState.has(chainContext.chainStateKey)) {
+					recipeChainExpandState.set(chainContext.chainStateKey, new Set(chainContext.chainRows.length ? [chainContext.chainRows[0].id] : []));
+				}
+
+				const expandedRows = recipeChainExpandState.get(chainContext.chainStateKey);
+				if (!expandedRows) {
+					return;
+				}
+
+				expandedRows.clear();
+				if (bulkButton.getAttribute('data-chain-action') === 'expand') {
+					chainContext.chainRows.forEach((row) => expandedRows.add(row.id));
+				} else if (chainContext.chainRows.length) {
+					expandedRows.add(chainContext.chainRows[0].id);
+				}
+
+				renderSelectedRecipe();
+				return;
+			}
+
+			const button = event.target.closest('button.chain-toggle[data-chain-key][data-row-id]');
+			if (!button) {
+				return;
+			}
+
+			const chainKey = button.getAttribute('data-chain-key');
+			const rowId = button.getAttribute('data-row-id');
+			const expandedRows = recipeChainExpandState.get(chainKey);
+
+			if (!expandedRows || !rowId) {
+				return;
+			}
+
+			if (expandedRows.has(rowId)) {
+				expandedRows.delete(rowId);
+			} else {
+				expandedRows.add(rowId);
+			}
+
+			renderSelectedRecipe();
+		});
+
+		rebuildTargetItemList();
+		updateTierChipState();
+		renderSavedRows();
+		renderPhaseSummary();
+		renderSelectedRecipe();
+	</script>
+</body>
+</html>
